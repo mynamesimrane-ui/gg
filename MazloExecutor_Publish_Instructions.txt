@@ -1,23 +1,28 @@
-MAZLOEXECUTOR - PUBLISH ONE SELF-CONTAINED EXE
+MAZLOEXECUTOR - PUBLISH A SMALL SINGLE EXE
+
+WHY THE FIRST EXE WAS LARGE
+A self-contained EXE bundles the .NET runtime, which made it roughly 172 MB. This framework-dependent publish excludes that runtime. The verified build is about 9.95 MB (9,952,865 bytes); size can vary if dependencies change.
 
 REQUIREMENTS
 - Windows x64.
-- .NET 8 SDK with Windows desktop build support.
-- QuorumAPI.dll at the path referenced in MazloExecutor.csproj. It is needed to build; it is bundled into the publish output if it is a managed assembly. Do not redistribute it unless you have permission.
+- .NET 8 SDK with Windows desktop build support to publish.
+- .NET 8 Desktop Runtime for Windows x64 installed on the recipient's PC.
+- A copy of QuorumAPI.dll you are permitted to use, placed at lib\QuorumAPI.dll before building. This required DLL is not in Git and is ignored by Git. It is bundled into the EXE if it is a managed assembly. Only redistribute it if its license allows it.
 
 PUBLISH FROM POWERSHELL
 1. Open PowerShell in the folder containing MazloExecutor.csproj.
-2. Run:
+2. Ensure lib\QuorumAPI.dll exists.
+3. Run:
 
-   dotnet publish .\MazloExecutor.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o .\publish
+   dotnet publish .\MazloExecutor.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o .\publish
 
-3. Give your brother publish\MazloExecutor.exe. The app is self-contained for Windows x64, so the .NET runtime does not need to be installed separately. Do not send the bin or obj folders.
+4. Give your brother publish\MazloExecutor.exe. He must install the .NET 8 Desktop Runtime for Windows x64 first. Do not send the bin or obj folders.
 
 ADMIN PERMISSION PROMPT
 The project app.manifest requests requireAdministrator. Windows should show a UAC prompt when the published EXE starts. The user must approve it; the EXE cannot silently grant itself administrator privileges. Canceling the prompt prevents the app from starting.
 
 ONE-FILE LIMITS
-The published deliverable is one EXE. Managed assemblies, including QuorumAPI.dll, are bundled into it. Native runtime libraries may be extracted to a temporary folder at launch; this does not create a second file beside the EXE. The app can still create its own data folders when it runs. Keep QuorumAPI.dll available on the build machine. Only redistribute that DLL if its license permits it.
+The published deliverable is one EXE, but it is framework-dependent: the .NET 8 Desktop Runtime must already be installed on the recipient's PC. Managed assemblies, including QuorumAPI.dll, are bundled into the EXE. The app can still create its own data folders when it runs. Keep QuorumAPI.dll available on the build machine. Only redistribute that DLL if its license permits it.
 
 VERIFY THE PUBLISH
 The publish folder should contain MazloExecutor.exe. If other files are present, do not send them as part of a one-file release; check the publish settings and inspect the output.

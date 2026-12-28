@@ -1,4 +1,42 @@
 ==============================================================================
+FILE: .gitignore
+==============================================================================
+bin/
+obj/
+publish/
+lib/QuorumAPI.dll
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+
+==============================================================================
+FILE: README.md
+==============================================================================
+# MazloExecutor
+
+Windows Forms application targeting .NET 8 for Windows.
+
+## Open the project
+
+Open `MazloExecutor.slnx` in Visual Studio 2022 or later with the .NET desktop development workload installed.
+
+## Build and publish
+
+The project references `QuorumAPI.dll`, which is not included in this repository. Obtain a copy you are permitted to use and place it at `lib\QuorumAPI.dll` before building. It is ignored by Git; do not commit or redistribute it unless you have permission. Without it, builds fail and the app cannot start.
+
+Publishing makes a framework-dependent single-file Windows x64 EXE. It excludes the .NET runtime to keep the file smaller, so the recipient must install the .NET 8 Desktop Runtime for Windows x64. From the project directory, run:
+
+```powershell
+dotnet publish .\MazloExecutor.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o .\publish
+```
+
+Give the recipient `publish\MazloExecutor.exe`. The app manifest requests administrator permission, so Windows displays a UAC prompt at launch. See `MazloExecutor_Publish_Instructions.txt` for details.
+
+
+==============================================================================
 FILE: MazloExecutor.csproj
 ==============================================================================
 <Project Sdk="Microsoft.NET.Sdk">
@@ -13,18 +51,14 @@ FILE: MazloExecutor.csproj
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
 		<PublishSingleFile>true</PublishSingleFile>
-		<SelfContained>true</SelfContained>
-		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+		<SelfContained>false</SelfContained>
 		<DebugType>none</DebugType>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<Reference Include="QuorumAPI">
-			<HintPath>..\..\..\Desktop\QuorumAPI.dll</HintPath>
+			<HintPath>lib\QuorumAPI.dll</HintPath>
+			<Private>true</Private>
 		</Reference>
 	</ItemGroup>
 
@@ -1462,10 +1496,15 @@ FILE: Properties\PublishProfiles\FolderProfile.pubxml
     <_TargetId>Folder</_TargetId>
     <TargetFramework>net8.0-windows</TargetFramework>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>true</SelfContained>
+    <SelfContained>false</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
-    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <PublishReadyToRun>false</PublishReadyToRun>
   </PropertyGroup>
 </Project>
 
+==============================================================================
+FILE: lib\README.txt
+==============================================================================
+Place a copy of QuorumAPI.dll here as lib\QuorumAPI.dll before building or publishing.
+
+The DLL is intentionally not committed to Git. Obtain and redistribute it only if its license permits.
